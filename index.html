@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b18" />
+    <meta name="description" content="JapaJam — an original 3D browser fighting game. Choose Glorious or Dolar and battle the CPU in Neon Sakura Arena." />
+    <title>JapaJam — Anime Fighting Game</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="JapaJam 3D fighting game"></canvas>
+      <div class="scene-vignette"></div>
+      <div class="scene-grain"></div>
+
+      <button id="mute-button" class="icon-button" aria-label="Mute audio" title="Mute audio">
+        <span id="mute-icon">♪</span>
+      </button>
+
+      <section id="hud" class="hidden" aria-label="Fight status">
+        <div class="hud-top">
+          <div class="fighter-hud player-hud">
+            <div class="fighter-label"><span id="p1-name">GLORIOUS</span><span id="p1-rounds">● ●</span></div>
+            <div class="health-frame"><div id="p1-health" class="health-bar"></div><div id="p1-health-lag" class="health-lag"></div></div>
+            <div class="energy-frame"><div id="p1-energy" class="energy-bar"></div></div>
+          </div>
+          <div class="timer-wrap"><span id="round-label">ROUND 1</span><div id="timer">60</div></div>
+          <div class="fighter-hud cpu-hud">
+            <div class="fighter-label"><span id="p2-rounds">○ ○</span><span id="p2-name">DOLAR</span></div>
+            <div class="health-frame"><div id="p2-health" class="health-bar"></div><div id="p2-health-lag" class="health-lag"></div></div>
+            <div class="energy-frame"><div id="p2-energy" class="energy-bar"></div></div>
+          </div>
+        </div>
+        <div id="p1-combo" class="combo combo-left"></div>
+        <div id="p2-combo" class="combo combo-right"></div>
+        <div id="controls-hint"><span><b>WASD</b> Move</span><span><b>J</b> Light</span><span><b>K</b> Heavy</span><span><b>L</b> Special</span><span><b>F</b> Guard</span><span><b>Space</b> Jump</span><span><b>Shift</b> Dodge</span></div>
+      </section>
+
+      <div id="announcer" class="announcer hidden" aria-live="polite"></div>
+      <div id="hit-flash"></div>
+
+      <section id="menu" class="screen menu-screen">
+        <div class="menu-content">
+          <div class="brand-block">
+            <div class="eyebrow"><span></span> ORIGINAL ANIME FIGHTING <span></span></div>
+            <h1 class="logo"><span>JAPA</span><span class="logo-accent">JAM</span></h1>
+            <p class="tagline">TWO FIGHTERS. ONE ARENA. <strong>NO MERCY.</strong></p>
+          </div>
+
+          <div class="select-panel glass-panel">
+            <div class="panel-heading"><span>01</span><h2>CHOOSE YOUR FIGHTER</h2></div>
+            <div class="character-select">
+              <button class="character-card selected" data-character="glorious" aria-pressed="true">
+                <div class="card-number">01</div>
+                <div class="character-emblem glorious-emblem">G</div>
+                <div class="character-info"><span class="character-role">THE SOLAR WARRIOR</span><h3>GLORIOUS</h3><p>Aggressive rushdown · Solar special</p></div>
+                <div class="card-check">✓</div>
+              </button>
+              <div class="versus">VS</div>
+              <button class="character-card" data-character="dolar" aria-pressed="false">
+                <div class="card-number">02</div>
+                <div class="character-emblem dolar-emblem">D</div>
+                <div class="character-info"><span class="character-role">THE VOID RONIN</span><h3>DOLAR</h3><p>Precision counters · Void special</p></div>
+                <div class="card-check">✓</div>
+              </button>
+            </div>
+            <div class="cpu-select">
+              <span>CPU DIFFICULTY</span>
+              <div class="segmented" role="group" aria-label="CPU difficulty">
+                <button data-difficulty="easy">EASY</button>
+                <button data-difficulty="normal" class="active">NORMAL</button>
+                <button data-difficulty="hard">HARD</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="start-button" class="primary-button"><span>ENTER THE ARENA</span><b>→</b></button>
+          <div class="menu-footer"><span>1 PLAYER</span><i></i><span>CPU OPPONENT</span><i></i><span>BEST OF 3</span></div>
+        </div>
+        <aside class="controls-card glass-panel">
+          <div class="panel-heading"><span>02</span><h2>CONTROLS</h2></div>
+          <div class="control-grid">
+            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+            <div><kbd>J</kbd><span>Light attack</span></div>
+            <div><kbd>K</kbd><span>Heavy attack</span></div>
+            <div><kbd>L</kbd><span>Solar / Void</span></div>
+            <div><kbd>F</kbd><span>Guard</span></div>
+            <div><kbd>SPACE</kbd><span>Jump</span></div>
+            <div><kbd>SHIFT</kbd><span>Dodge</span></div>
+            <div><kbd>ESC</kbd><span>Pause</span></div>
+          </div>
+          <p>Attacks connect automatically when you face your opponent. Guard just before impact for a <strong>perfect parry</strong>.</p>
+        </aside>
+      </section>
+
+      <section id="pause-screen" class="screen modal-screen hidden">
+        <div class="modal glass-panel">
+          <span class="modal-kicker">TIME OUT</span><h2>PAUSED</h2>
+          <button id="resume-button" class="primary-button"><span>RESUME FIGHT</span><b>→</b></button>
+          <button id="restart-button" class="secondary-button">RESTART MATCH</button>
+          <button id="quit-button" class="text-button">BACK TO TITLE</button>
+        </div>
+      </section>
+
+      <section id="result-screen" class="screen modal-screen hidden">
+        <div class="modal result-modal glass-panel">
+          <span id="result-kicker" class="modal-kicker">MATCH COMPLETE</span>
+          <h2 id="result-title">VICTORY</h2>
+          <p id="result-subtitle">Glorious wins the arena.</p>
+          <div id="result-score" class="result-score">2 — 0</div>
+          <button id="rematch-button" class="primary-button"><span>REMATCH</span><b>↻</b></button>
+          <button id="result-menu-button" class="text-button">CHANGE FIGHTER</button>
+        </div>
+      </section>
+
+      <div id="loading" class="loading"><div class="loading-logo">JAPAJAM</div><div class="loading-line"></div><span>FORGING THE ARENA</span></div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
